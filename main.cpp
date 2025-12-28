@@ -1,5 +1,6 @@
 #include <SFML/Graphics.hpp>
 #include "Grid.h"
+#include <iostream>
 
 int main()
 {
@@ -8,11 +9,12 @@ int main()
     const float cellSize = 32.f;
     const int mineCount = 15;
 
-    //init window
+    // init window
     sf::RenderWindow window(sf::VideoMode(width * cellSize, height * cellSize), "Minesweeper Test");
 
     // Init grid same val as window
-    if(mineCount > width*height)return -1;
+    if (mineCount > width * height)
+        return -1;
     Grid grid(true, width, height, cellSize, mineCount);
 
     // init font for menu
@@ -20,7 +22,7 @@ int main()
     if (!font.loadFromFile("arial.ttf"))
         return -1;
 
-    sf::Text menu("Game Over!", font, 24);
+    sf::Text menu("Game Over!\nPress R to restart\n\nIngame controlls:\nSave [S]\nLoad[L]\nPS: Cheatcode [C]", font, 24);
     menu.setFillColor(sf::Color::Black);
     menu.setPosition(10.f, 10.f);
 
@@ -36,13 +38,17 @@ int main()
 
                 if (event.type == sf::Event::KeyPressed)
                 {
-                    //save
-                    if (event.key.code == sf::Keyboard::S)
-                    grid.save("grid.txt");
+                    // see all mines
+                    if (event.key.code == sf::Keyboard::C)
+                        grid.revealMines();
 
-                    //load
+                    // save
+                    if (event.key.code == sf::Keyboard::S)
+                        grid.save("grid.txt");
+
+                    // load
                     if (event.key.code == sf::Keyboard::L)
-                    grid.load("grid.txt");
+                        grid.load("grid.txt");
                 }
 
                 if (event.type == sf::Event::MouseButtonPressed)
@@ -58,6 +64,8 @@ int main()
             grid.draw(window);
             window.display();
         }
+
+        std::cout << "Score: " << grid.sumPoints();
 
         while (window.isOpen() && !grid.isRunning())
         {

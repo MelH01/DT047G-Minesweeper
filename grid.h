@@ -39,6 +39,8 @@ public:
 
     void save(std::string f);
     void load(std::string f);
+    void revealMines();
+    int sumPoints();
 
     friend std::ostream& operator<< (std::ostream& os, const Grid& grid);
 };

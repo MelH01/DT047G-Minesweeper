@@ -1,9 +1,6 @@
 #include "Grid.h"
 #include <iostream>
-Grid::Grid(bool running, int width, int height, float cellSize, int mineCount) : running(running), width(width), height(height), cellSize(cellSize), mineCount(mineCount)
-{
-    reset();
-}
+Grid::Grid(bool running, int width, int height, float cellSize, int mineCount) : running(running), width(width), height(height), cellSize(cellSize), mineCount(mineCount) {reset();}
 
 void Grid::initCells()
 {
@@ -14,9 +11,7 @@ void Grid::initCells()
     {
         cells[y].resize(width);
         for (int x = 0; x < width; x++)
-        {
             cells[y][x] = std::make_unique<NumCell>(x, y, cellSize);
-        }
     }
 }
 
@@ -42,9 +37,7 @@ void Grid::placeMines()
 
 void Grid::computeAdjacentCounts()
 {
-    static const int dirs[8][2] =
-        {
-            {-1, -1}, {-1, 0}, {-1, 1}, {0, -1}, {0, 1}, {1, -1}, {1, 0}, {1, 1}};
+    static const int dirs[8][2] = {{-1, -1}, {-1, 0}, {-1, 1}, {0, -1}, {0, 1}, {1, -1}, {1, 0}, {1, 1}};
 
     for (auto &y : cells)
     {
@@ -64,7 +57,6 @@ void Grid::computeAdjacentCounts()
                     {
                         num->setAdjacentMines(num->getAdjacentMines() + 1);
                         num->setColour();
-                        std::cout << num->getAdjacentMines();
                     }
                 }
             }
@@ -176,8 +168,8 @@ void Grid::load(std::string f)
         cells[y].resize(width);
         for (int x = 0; x < width; x++)
         {
-            bool type, getRevealed, getFlagged;
-            file >> type >> getRevealed >> getFlagged;
+            bool type, isRevealed, isFlagged;
+            file >> type >> isRevealed >> isFlagged;
             file.ignore();
 
             // num
@@ -189,20 +181,54 @@ void Grid::load(std::string f)
             else
                 cells[y][x] = std::make_unique<Mine>(x, y, cellSize);
 
-            cells[y][x]->setFlagged(getFlagged);
-            cells[y][x]->setRevealed(getRevealed);
+            cells[y][x]->setFlagged(isFlagged);
+            cells[y][x]->setRevealed(isRevealed);
         }
     }
     computeAdjacentCounts();
 
-    for(auto &y : cells)
+    for (auto &y : cells)
     {
         for (auto &cell : y)
         {
             if (cell->getRevealed())
             {
-                cell->setRevealed(cell->getRevealed());
+                cell->setRevealed(1);
             }
         }
     }
+}
+
+struct RevealMines
+{
+    void operator()(std::unique_ptr<Cell> &c) const
+    {
+        if (Mine *n = dynamic_cast<Mine *>(c.get()))
+        {
+            n->setRevealed(!n->getRevealed());
+        }
+    }
+};
+
+void Grid::revealMines()
+{
+    for (auto &row : cells)
+    {
+        std::for_each(row.begin(), row.end(), RevealMines());
+    }
+}
+
+int Grid::sumPoints()
+{
+    int sum = 0;
+    for (auto &row : cells)
+    {
+        std::for_each(row.begin(), row.end(), [&sum](std::unique_ptr<Cell> &c)
+        {
+            if (auto* n = dynamic_cast<NumCell*>(c.get()))
+                if (n->getRevealed())
+                    sum += n->getAdjacentMines();
+        });
+    }
+    return sum;
 }

@@ -8,11 +8,18 @@ void Mine::setRevealed(bool r)
 
     if (r)
     {
-        shape.setFillColor(sf::Color(200, 200, 200));
+        if (!flagged)
+        {
+            shape.setFillColor(sf::Color(200, 200, 200));
+        }
         text.setString("X");
-    } 
+    }
     else
     {
-        
+        if (!flagged)
+        {
+            shape.setFillColor(sf::Color::White);
+        }
+        text.setString("");
     }
 }
